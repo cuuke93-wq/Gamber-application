@@ -1,0 +1,13 @@
+node_modules
+dist
+.next
+.env
+.env.local
+storage/
+apps/api/storage/
+*.log
+coverage
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+apps/api/storage-test/
