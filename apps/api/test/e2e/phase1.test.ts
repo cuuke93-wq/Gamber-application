@@ -1,6 +1,6 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ADMIN, Api, PDF, PNG, geo, login, start, stop } from './harness';
+import { ADMIN, Api, DEMO_PASSWORD, PDF, PNG, baseUrl, geo, login, start, stop } from './harness';
 
 before(start, { timeout: 120_000 });
 after(stop);
@@ -155,5 +155,42 @@ describe('Phase 1 – business registration & verification', () => {
   test('another owner cannot manage this business', async () => {
     const other = await login('owner.nairobi@demo.gamber.app');
     await other.get(`/businesses/${businessId}/manage`, 403);
+  });
+});
+
+describe('Security regressions', () => {
+  test('staff queue stream requires hospital queue access', async () => {
+    const g = await new Api().get('/market/businesses?kind=hospital');
+    const hosp = g.items[0].id;
+    const member = await login('amina@demo.gamber.app');
+    const ctrl = new AbortController();
+    const res = await fetch(`${baseUrl}/businesses/${hosp}/queue/stream`, { headers: { cookie: member.cookie }, signal: ctrl.signal });
+    assert.equal(res.status, 403);
+    ctrl.abort();
+  });
+
+  test('changing the password signs out every other session', async () => {
+    const a = await login('wanjiru@demo.gamber.app');
+    const b = await login('wanjiru@demo.gamber.app');
+    await a.post('/auth/password/change', { currentPassword: DEMO_PASSWORD, newPassword: 'NewPassw0rd9' });
+    await a.get('/auth/me');
+    await b.get('/auth/me', 401);
+    await a.post('/auth/password/change', { currentPassword: 'NewPassw0rd9', newPassword: DEMO_PASSWORD });
+  });
+
+  test('private PDFs are downloaded, sandboxed, never rendered inline', async () => {
+    const officer = await login('verify@demo.gamber.app');
+    const list = await officer.get('/admin/members?status=approved');
+    const id = list.items.find((m: any) => m.email === 'applicant@example.com').userId;
+    const d = await officer.get(`/admin/members/${id}`);
+    const pdf = d.documents.find((x: any) => x.mime === 'application/pdf');
+    const res = await fetch(`${baseUrl}/files/${pdf.fileId}`, { headers: { cookie: officer.cookie } });
+    assert.equal(res.headers.get('content-disposition'), 'attachment');
+    assert.match(res.headers.get('content-security-policy') ?? '', /sandbox/);
+  });
+
+  test('invalid report dates are rejected, not a server error', async () => {
+    const admin = await login(ADMIN.identifier, ADMIN.password);
+    await admin.get('/admin/revenue?from=not-a-date', 400);
   });
 });

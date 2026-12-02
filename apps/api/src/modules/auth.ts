@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { and, desc, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, ne, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '../db/db';
 import { AllowMfaPending, CurrentUser, Public, SESSION_COOKIE, type AuthUser } from '../common/auth';
@@ -32,11 +32,14 @@ const RegisterSchema = z.object({
 
 export async function createSession(res: Response, req: Request, userId: string, mfaPending = false) {
   const token = randomToken(32);
+  const [u] = await db.select({ accountType: schema.users.accountType }).from(schema.users).where(eq(schema.users.id, userId));
+  // Administrators get short sessions (12 h); everyone else 7 days.
+  const ttl = u?.accountType === 'admin' ? 12 * 3_600_000 : SESSION_DAYS * 86_400_000;
   await db.insert(schema.sessions).values({
     userId, tokenHash: sha256(token), ip: ipOf(req) ?? null, userAgent: req.headers['user-agent']?.slice(0, 300) ?? null,
-    mfaPending, expiresAt: new Date(Date.now() + SESSION_DAYS * 86_400_000),
+    mfaPending, expiresAt: new Date(Date.now() + ttl),
   });
-  res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: SESSION_DAYS * 86_400_000, path: '/' });
+  res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: ttl, path: '/' });
   return token;
 }
 
@@ -193,6 +196,8 @@ export class AuthController {
     const [u] = await db.select().from(schema.users).where(eq(schema.users.id, user.id));
     if (!(await verifySecret(d.currentPassword, u.passwordHash))) throw bad('Current password is incorrect');
     await db.update(schema.users).set({ passwordHash: await hashSecret(d.newPassword) }).where(eq(schema.users.id, user.id));
+    // Sign out every other session (e.g. a stolen session cookie stops working).
+    await db.update(schema.sessions).set({ revokedAt: new Date() }).where(and(eq(schema.sessions.userId, user.id), ne(schema.sessions.id, user.sessionId), isNull(schema.sessions.revokedAt)));
     await audit(user.id, 'auth.password_changed', 'user', user.id, {}, ipOf(req));
     return { ok: true };
   }
@@ -232,6 +237,7 @@ export class AuthController {
     const [u] = await db.select().from(schema.users).where(eq(schema.users.id, user.id));
     if (!(await verifySecret(d.password, u.passwordHash))) throw bad('Password is incorrect');
     await db.update(schema.users).set({ totpEnabled: false, totpSecretEnc: null }).where(eq(schema.users.id, user.id));
+    await db.update(schema.sessions).set({ revokedAt: new Date() }).where(and(eq(schema.sessions.userId, user.id), ne(schema.sessions.id, user.sessionId), isNull(schema.sessions.revokedAt)));
     await audit(user.id, 'auth.2fa_disabled', 'user', user.id);
     return { ok: true };
   }

@@ -364,6 +364,7 @@ export class RevenueController {
   async revenue(@Query('from') from?: string, @Query('to') to?: string) {
     const f = from ? new Date(from) : new Date(Date.now() - 365 * 86_400_000);
     const t = to ? new Date(to) : new Date();
+    if (Number.isNaN(+f) || Number.isNaN(+t)) throw bad('Invalid date range');
     const byStream = await db.execute(sql`
       select split_part(a.code, ':', 2) as stream, a.currency, sum(l.credit_minor - l.debit_minor)::bigint as amount_minor,
         sum(case when l.credit_minor > 0 then l.usd_minor else -l.usd_minor end)::bigint as usd_minor

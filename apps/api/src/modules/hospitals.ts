@@ -414,7 +414,9 @@ export class HospitalsController {
   }
 
   @Get('businesses/:id/queue/stream') @Sse()
-  staffStream(@Param('id') id: string): Observable<MessageEvent> {
+  async staffStream(@CurrentUser() u: AuthUser, @Param('id') id: string): Promise<Observable<MessageEvent>> {
+    // Authorise before the stream (and its 200 status) starts: only staff with queue access may subscribe.
+    await assertHospital(u, id, 'queue.manage');
     return sse(id, () => queueSnapshot(id));
   }
 

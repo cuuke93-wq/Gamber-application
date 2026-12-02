@@ -4,7 +4,11 @@ import { z } from 'zod';
 const key32 = z.string().refine((v) => Buffer.from(v, 'base64').length === 32, 'must be a base64-encoded 32-byte key');
 
 const schema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // Secure by default: anything not explicitly development/test behaves as production.
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+  // Express 'trust proxy' setting. Only trust X-Forwarded-For from known proxies, otherwise clients can spoof their IP
+  // and bypass rate limits. 'loopback' fits a same-host reverse proxy / Next.js; use e.g. 'uniquelocal' or a CIDR in containers.
+  TRUST_PROXY: z.string().default('loopback'),
   PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().min(1),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),

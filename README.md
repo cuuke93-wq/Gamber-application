@@ -6,7 +6,7 @@
 |---|---|
 | `apps/api` | NestJS + TypeScript REST API, PostgreSQL (Drizzle ORM), 222 endpoints |
 | `apps/web` | Next.js 15 + React 19 + Tailwind v4 web app (responsive, light/dark, PWA manifest) |
-| `docs/` | [Architecture & database](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Payment & provider integrations](docs/INTEGRATIONS.md) · [Deployment](docs/DEPLOYMENT.md) · Guides for [administrators](docs/guides/ADMIN.md), [businesses](docs/guides/BUSINESS.md), [members](docs/guides/MEMBER.md) |
+| `docs/` | [Architecture & database](docs/ARCHITECTURE.md) · [Security assessment](docs/SECURITY.md) · [API reference](docs/API.md) · [Payment & provider integrations](docs/INTEGRATIONS.md) · [Deployment](docs/DEPLOYMENT.md) · Guides for [administrators](docs/guides/ADMIN.md), [businesses](docs/guides/BUSINESS.md), [members](docs/guides/MEMBER.md) |
 
 > **Regulated services are not live.** Payments run against a clearly marked **sandbox** provider and BNPL is **disabled** (or sandbox in demo data) per country. Real providers (EVC Plus, eDahab, Sahal, ZAAD, M-Pesa, Airtel Money, cards, banks) are registered but inactive until merchant agreements, credentials, certification and legal/regulatory clearance exist. See [INTEGRATIONS.md](docs/INTEGRATIONS.md).
 

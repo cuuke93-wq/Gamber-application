@@ -156,7 +156,7 @@ Legend: 🌐 public · 🔑 signed-in user · 🛡 platform permission required 
 | POST | `/api/businesses/:id/queue/tickets/:tid/action` | 🏪 | action |
 | POST | `/api/businesses/:id/queue/doctors/:did/call-next` | 🏪 | callNext |
 | GET | `/api/businesses/:id/hospital/reports` | 🏪 | reports |
-| GET | `/api/businesses/:id/queue/stream` | 🔑 | staffStream (SSE stream) |
+| GET | `/api/businesses/:id/queue/stream` | 🏪 | staffStream (SSE stream) |
 | GET | `/api/public/queue/:token` | 🌐 | display |
 | GET | `/api/public/queue/:token/stream` | 🌐 | displayStream (SSE stream) |
 

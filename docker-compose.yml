@@ -15,6 +15,8 @@ services:
     environment:
       DATABASE_URL: postgres://gamber:${POSTGRES_PASSWORD}@db:5432/gamber
       STORAGE_DIR: /data/storage
+      NODE_ENV: production
+      TRUST_PROXY: uniquelocal   # the web container proxies API calls over the private Docker network
     volumes: [storage:/data/storage]
     depends_on: { db: { condition: service_healthy } }
   web:

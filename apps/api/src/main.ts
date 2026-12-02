@@ -29,7 +29,7 @@ class ErrorFilter implements ExceptionFilter {
 
 export async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: isProd ? ['error', 'warn', 'log'] : ['error', 'warn', 'log', 'debug'], rawBody: true });
-  app.set('trust proxy', 1);
+  app.set('trust proxy', /^\d+$/.test(config.TRUST_PROXY) ? Number(config.TRUST_PROXY) : config.TRUST_PROXY === 'false' ? false : config.TRUST_PROXY);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
   app.use(cookieParser());
   app.useBodyParser('json', { limit: '1mb' });

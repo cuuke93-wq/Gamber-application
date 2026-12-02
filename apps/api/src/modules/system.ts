@@ -53,7 +53,8 @@ export class SystemController {
     res.setHeader('Content-Type', f.meta.mime);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('Content-Disposition', f.meta.mime === 'application/pdf' ? 'attachment' : 'inline');
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'");
     res.send(f.bytes);
   }
 

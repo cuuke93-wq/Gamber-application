@@ -7,7 +7,10 @@ import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import { db, schema } from '../db/db';
 import { sha256 } from './crypto';
 
-export const SESSION_COOKIE = 'gamber_session';
+import { isProd } from '../config';
+
+// '__Host-' prefix (production, HTTPS only): the browser refuses the cookie unless Secure, Path=/ and host-only.
+export const SESSION_COOKIE = isProd ? '__Host-gamber_session' : 'gamber_session';
 
 export interface AuthUser {
   id: string;
