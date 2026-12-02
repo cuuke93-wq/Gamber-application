@@ -75,7 +75,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className={`rounded-2xl p-4 ring-1 ${tone === 'brown' ? 'bg-hide text-chalk ring-hide' : tone === 'dark' ? 'bg-ink text-chalk ring-ink' : 'bg-white ring-black/5 dark:bg-ink-800 dark:ring-white/10'}`}>
       <div className={`text-xs font-semibold uppercase tracking-wider ${tone ? 'text-chalk/70' : 'text-ink/55 dark:text-chalk/55'}`}>{label}</div>
-      <div className="mt-1.5 break-words font-display text-xl font-bold leading-tight sm:text-2xl">{value}</div>
+      <div className="mt-1.5 break-words font-display text-lg font-bold leading-tight xl:text-xl 2xl:text-2xl">{value}</div>
       {hint && <div className={`mt-0.5 text-xs ${tone ? 'text-chalk/70' : 'text-ink/55 dark:text-chalk/55'}`}>{hint}</div>}
     </div>
   );

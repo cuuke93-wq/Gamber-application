@@ -34,7 +34,7 @@ npm run dev:api                          # API on http://localhost:4000
 npm run dev:web                          # Web on http://localhost:3000 (proxies /api to the API)
 ```
 
-Or with Docker: `docker compose up --build` (see [DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+Or with Docker: `docker compose up --build`. To put a test site online in a few clicks, use the Render Blueprint (`render.yaml`) — see [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ### Demo accounts (development data only)
 

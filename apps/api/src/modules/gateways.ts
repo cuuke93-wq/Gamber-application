@@ -8,7 +8,7 @@
  * credentials exist — they never pretend to succeed. See docs/INTEGRATIONS.md for activation steps.
  */
 import crypto from 'node:crypto';
-import { config, isProd } from '../config';
+import { config, demoFeatures } from '../config';
 import { randomCode } from '../common/crypto';
 
 export interface InitiateInput { reference: string; amountMinor: number; currency: string; phone?: string | null; description: string }
@@ -34,8 +34,8 @@ export function signSandbox(payload: object) {
 
 const sandbox: PaymentAdapter = {
   code: 'sandbox', label: 'Sandbox (simulated)', countries: null, requiresPhone: false,
-  configured: () => config.PAYMENT_MODE === 'sandbox' && !isProd,
-  missingConfig: () => (isProd ? ['Sandbox is disabled in production'] : config.PAYMENT_MODE !== 'sandbox' ? ['PAYMENT_MODE must be "sandbox"'] : []),
+  configured: () => config.PAYMENT_MODE === 'sandbox' && demoFeatures,
+  missingConfig: () => (!demoFeatures ? ['Sandbox is disabled in production (set PUBLIC_DEMO=true for a demo site)'] : config.PAYMENT_MODE !== 'sandbox' ? ['PAYMENT_MODE must be "sandbox"'] : []),
   async initiate(i) {
     return { status: 'pending', providerRef: `SBX-${randomCode(10)}`, instructions: `SANDBOX: a simulated payment prompt for ${i.currency} ${(i.amountMinor / 100).toFixed(2)} was created. No real money moves. Approve or decline it in the app.` };
   },

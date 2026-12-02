@@ -4,6 +4,7 @@ import type { Request, Response } from 'express';
 import { and, count, desc, eq, gte, ilike, isNull, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '../db/db';
+import { config, demoFeatures } from '../config';
 import { CurrentUser, Perms, Public, hasPerm, type AuthUser } from '../common/auth';
 import { bad, forbidden, ipOf, notFound, paged, parse, zPage, zPhone } from '../common/http';
 import { hashSecret } from '../common/crypto';
@@ -237,6 +238,6 @@ export class SystemController {
   @Public() @Get('health')
   async health() {
     await db.execute(sql`select 1`);
-    return { status: 'ok', time: new Date().toISOString() };
+    return { status: 'ok', time: new Date().toISOString(), demo: demoFeatures, paymentMode: config.PAYMENT_MODE };
   }
 }

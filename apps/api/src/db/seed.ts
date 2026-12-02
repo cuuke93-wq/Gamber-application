@@ -13,7 +13,8 @@ import { encrypt, hashSecret, hmac, randomCode, randomToken } from '../common/cr
 import { PLATFORM_PERMISSIONS, PLATFORM_ROLES, STAFF_ROLE_DEFAULTS } from '../common/permissions';
 
 const DEMO = process.argv.includes('--demo');
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = (process.env.NODE_ENV ?? 'production') === 'production';
+const publicDemo = process.env.PUBLIC_DEMO === 'true';
 
 async function upsertRef() {
   await db.insert(schema.currencies).values([
@@ -73,7 +74,7 @@ async function upsertRef() {
 
   // Payment providers: every real provider starts DISABLED until merchant agreements and credentials exist.
   await db.insert(schema.paymentProviders).values([
-    { code: 'sandbox', name: 'GAMBER Sandbox (simulated – no real money)', countryCode: null, enabled: !isProd, mode: 'sandbox', feeBps: 0, notes: 'Development/testing only' },
+    { code: 'sandbox', name: 'GAMBER Sandbox (simulated – no real money)', countryCode: null, enabled: !isProd || publicDemo, mode: 'sandbox', feeBps: 0, notes: 'Development/testing only' },
     { code: 'evc_plus', name: 'EVC Plus (Hormuud, via WaafiPay)', countryCode: 'SO', enabled: false, mode: 'live', feeBps: 100, notes: 'Requires WaafiPay merchant account' },
     { code: 'edahab', name: 'eDahab (Dahabshiil)', countryCode: 'SO', enabled: false, mode: 'live', feeBps: 100, notes: 'Requires eDahab merchant API access' },
     { code: 'sahal', name: 'Sahal (Golis)', countryCode: 'SO', enabled: false, mode: 'live', feeBps: 100, notes: 'Requires Golis merchant agreement' },
@@ -189,6 +190,8 @@ async function demoBusiness(owner: typeof schema.users.$inferSelect, o: {
 
 async function seedDemo(ref: Awaited<ReturnType<typeof upsertRef>>) {
   const { cities, cat } = ref;
+  const [already] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, 'amina@demo.gamber.app'));
+  if (already) { console.log('Demo data already present'); return; } // idempotent: safe to run on every start
   const GAR = cities.find((c) => c.code === 'GAR')!, MOG = cities.find((c) => c.code === 'MOG')!, NBO = cities.find((c) => c.code === 'NBO')!;
 
   // Other admin roles
@@ -274,7 +277,7 @@ async function seedDemo(ref: Awaited<ReturnType<typeof upsertRef>>) {
 }
 
 async function main() {
-  if (DEMO && isProd) throw new Error('Refusing to load demo data in production');
+  if (DEMO && isProd && !publicDemo) throw new Error('Refusing to load demo data in production (set PUBLIC_DEMO=true for a public demo site)');
   const ref = await upsertRef();
   await ensureSuperAdmin();
   if (DEMO) await seedDemo(ref);

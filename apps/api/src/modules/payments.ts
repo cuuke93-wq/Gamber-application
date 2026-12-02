@@ -23,7 +23,7 @@ import { CurrentUser, Perms, Public, hasPerm, type AuthUser } from '../common/au
 import { bad, conflict, forbidden, ipOf, notFound, paged, parse, zMoneyMajor, zPage } from '../common/http';
 import { randomCode, sign, verifySecret, verifySignature } from '../common/crypto';
 import { bpsOf } from '../common/money';
-import { config, isProd } from '../config';
+import { config, demoFeatures } from '../config';
 import { Accounts, audit, currentRate, getSettings, postJournal } from '../core/core';
 import { notify, notifyAdmins, notifyBusiness } from '../core/notify';
 import { purchasePosting, refundPosting, type PostingLine } from '../domain/rules';
@@ -481,7 +481,7 @@ export class PaymentsController {
   /** SANDBOX ONLY: simulates the customer approving/declining the push prompt on their phone. */
   @Post('payments/:ref/sandbox') @HttpCode(200)
   async simulate(@CurrentUser() u: AuthUser, @Param('ref') ref: string, @Body() body: unknown) {
-    if (isProd || config.PAYMENT_MODE !== 'sandbox') throw forbidden('Sandbox simulation is disabled');
+    if (!demoFeatures || config.PAYMENT_MODE !== 'sandbox') throw forbidden('Sandbox simulation is disabled');
     const d = parse(z.object({ outcome: z.enum(['approve', 'decline']), tamperAmount: z.boolean().optional() }), body);
     const [i] = await db.select().from(schema.paymentIntents).where(eq(schema.paymentIntents.reference, ref));
     if (!i || i.provider !== 'sandbox') throw notFound('Sandbox payment');

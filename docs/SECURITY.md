@@ -85,6 +85,10 @@ GAMBER currently ships as a responsive web app installable as a PWA; **there is 
 | MASVS-RESILIENCE | N/A for web; required for future native apps. |
 | MASVS-PRIVACY | ✅ Data minimisation (businesses see member numbers only; public queue screens show codes only); encrypted PII; access logging; draft privacy policy. ⚠ G-13; retention purge job not yet implemented. |
 
+## Public demo mode (`PUBLIC_DEMO=true`)
+
+Used for the online test site. It keeps every production protection (HTTPS-only `__Host-` cookies, HSTS, CSP, short admin sessions, no default super-admin password) but enables the simulated payment provider, demo accounts with published passwords, and on-screen phone/email verification codes. Password-reset codes are never displayed in production mode. The API refuses to start if `PUBLIC_DEMO` and `ALLOW_LIVE_FINANCIAL_SERVICES` are both enabled. A banner on every page marks the environment. Treat all data on a demo site as public.
+
 ## Re-running the assessment
 
 ```bash

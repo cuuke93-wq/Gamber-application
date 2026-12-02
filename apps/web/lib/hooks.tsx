@@ -130,3 +130,14 @@ export function useTheme() {
   };
   return { dark, toggle };
 }
+
+/* ───────── Environment (demo banner) ───────── */
+let envPromise: Promise<{ demo: boolean; paymentMode: string }> | null = null;
+export function useEnvironment() {
+  const [env, setEnv] = useState<{ demo: boolean; paymentMode: string } | null>(null);
+  useEffect(() => {
+    envPromise ??= api('/health').catch(() => ({ demo: false, paymentMode: 'live' }));
+    envPromise.then(setEnv);
+  }, []);
+  return env;
+}

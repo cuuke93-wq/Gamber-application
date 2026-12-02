@@ -233,7 +233,7 @@ const routes = {
 };
 await step('Every Super Admin page renders without errors', async () => {
   const admin = await session();
-  await login(admin, 'admin@gamber.app', 'Admin#Gamber2026');
+  await login(admin, process.env.ADMIN_EMAIL ?? 'admin@gamber.app', process.env.ADMIN_PASSWORD ?? 'Admin#Gamber2026');
   for (const r of routes.admin) {
     await admin.goto(`${BASE}${r}`, { waitUntil: 'networkidle' });
     const err = await admin.locator('text=Something went wrong').count() + await admin.locator('div.bg-danger\\/10.ring-1').count();
@@ -248,7 +248,9 @@ for (const [who, email] of [['retail owner', 'owner.garowe@demo.gamber.app'], ['
   await step(`Every ${who} page renders without errors`, async () => {
     const p = await session();
     await login(p, email);
+    await p.waitForSelector('aside nav a');
     const links = await p.locator('aside nav a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    if (links.length < 5) problems.push(`only ${links.length} menu links for ${who}`);
     for (const href of links) {
       if (!href || href === '/support') continue;
       await p.goto(`${BASE}${href}`, { waitUntil: 'networkidle' });

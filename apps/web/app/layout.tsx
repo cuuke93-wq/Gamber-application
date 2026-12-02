@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider, ToastProvider } from '@/lib/hooks';
+import { DemoBanner } from '@/components/demo-banner';
 
 export const metadata: Metadata = {
   title: { default: 'GAMBER – Membership Shopping & Services Marketplace', template: '%s · GAMBER' },
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('gamber-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}` }} />
       </head>
       <body>
+        <DemoBanner />
         <AuthProvider>
           <ToastProvider>{children}</ToastProvider>
         </AuthProvider>

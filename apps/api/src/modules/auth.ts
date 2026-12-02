@@ -7,7 +7,7 @@ import { db, schema } from '../db/db';
 import { AllowMfaPending, CurrentUser, Public, SESSION_COOKIE, type AuthUser } from '../common/auth';
 import { bad, conflict, ipOf, parse, zPhone } from '../common/http';
 import { base32Encode, decrypt, encrypt, hashSecret, randomDigits, randomToken, sha256, verifySecret, verifyTotp } from '../common/crypto';
-import { isProd } from '../config';
+import { demoFeatures, isProd } from '../config';
 import { audit } from '../core/core';
 import { sendDirect } from '../core/notify';
 import { businessesForUser } from './access';
@@ -49,7 +49,10 @@ async function issueCode(userId: string, purpose: 'email' | 'phone' | 'password_
   let delivered = false;
   if (to) delivered = await sendDirect(purpose === 'phone' ? 'sms' : 'email', to, 'GAMBER verification code', `Your GAMBER code is ${code}. It expires in 15 minutes.`);
   // Without a configured email/SMS provider, development builds return the code so flows remain testable.
-  return isProd ? { delivered } : { delivered, devCode: code };
+  // Without an SMS/email provider, show the code on screen in development/demo — but never a password-reset code on a
+  // production-mode site, where that would let anyone take over any account.
+  const show = demoFeatures && !delivered && (purpose !== 'password_reset' || !isProd);
+  return show ? { delivered, devCode: code } : { delivered };
 }
 
 async function consumeCode(userId: string, purpose: 'email' | 'phone' | 'password_reset', code: string) {

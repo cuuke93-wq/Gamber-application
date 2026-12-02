@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Logo } from '@/components/brand';
 import { Button, Field, Input, Notice } from '@/components/ui';
 import { api, post } from '@/lib/api';
-import { homeFor, useAction, useAuth } from '@/lib/hooks';
+import { homeFor, useAction, useAuth, useEnvironment } from '@/lib/hooks';
 
 function LoginForm() {
   const params = useSearchParams();
@@ -46,6 +46,7 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const env = useEnvironment();
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden flex-col justify-between bg-hide p-12 text-chalk md:flex" style={{ background: 'linear-gradient(160deg,#6B3A1E,#2a1d15)' }}>
@@ -62,8 +63,8 @@ export default function LoginPage() {
           <h2 className="font-display text-3xl font-bold">Sign in</h2>
           <p className="mb-6 mt-1 text-ink/60 dark:text-chalk/60">New to GAMBER? <Link href="/register" className="link">Create an account</Link></p>
           <Suspense><LoginForm /></Suspense>
-          {process.env.NODE_ENV !== 'production' && (
-            <div className="mt-6"><Notice>Development demo accounts use password <b>Demo#Gamber2026</b> (e.g. amina@demo.gamber.app, hassan@demo.gamber.app, owner.garowe@demo.gamber.app). Super admin: admin@gamber.app.</Notice></div>
+          {env?.demo && (
+            <div className="mt-6"><Notice>Demo accounts use password <b>Demo#Gamber2026</b> (e.g. amina@demo.gamber.app, hassan@demo.gamber.app, owner.garowe@demo.gamber.app). </Notice></div>
           )}
         </div>
       </div>

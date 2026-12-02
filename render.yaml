@@ -1,0 +1,42 @@
+# Render Blueprint: one-click deploy of GAMBER (website + API in one service, plus PostgreSQL).
+# In Render: New → Blueprint → select this repository and branch → fill the two "sync: false" values.
+databases:
+  - name: gamber-db
+    databaseName: gamber
+    user: gamber
+    plan: free            # free databases expire after 30 days; choose a paid plan for anything lasting
+
+services:
+  - type: web
+    name: gamber
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free            # free instances sleep when idle and have no persistent disk (uploads are lost on redeploy)
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: gamber-db, property: connectionString }
+      - key: NODE_ENV
+        value: production
+      # Public TEST site: simulated payments, demo accounts and on-screen verification codes, with a banner.
+      # For a real launch set PUBLIC_DEMO and SEED_DEMO to "false" (see docs/DEPLOYMENT.md).
+      - key: PUBLIC_DEMO
+        value: "true"
+      - key: SEED_DEMO
+        value: "true"
+      - key: PAYMENT_MODE
+        value: sandbox
+      - key: ALLOW_LIVE_FINANCIAL_SERVICES
+        value: "false"
+      - key: TRUST_PROXY
+        value: loopback
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: HMAC_SECRET
+        generateValue: true
+      - key: SANDBOX_CALLBACK_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        sync: false       # your super-admin email
+      - key: SEED_ADMIN_PASSWORD
+        sync: false       # a strong password only you know
