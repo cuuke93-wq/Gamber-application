@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/space-mono/400.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* GAMBER brand identity v1 */
+@theme {
+  --color-hide: #6b3a1e;      /* Hide Brown – primary: logo, buttons, headers */
+  --color-hide-600: #5a3018;
+  --color-hide-700: #4a2714;
+  --color-acacia: #c98a4b;    /* Acacia – accent shapes/highlights only, never text on light */
+  --color-grain: #8e5a2b;     /* Grain – outlines, pressed states */
+  --color-chalk: #f3ede3;     /* Chalk – ground: backgrounds, cards */
+  --color-chalk-200: #e9e0d2;
+  --color-ink: #1f1a16;       /* Ink – text and one-colour logo */
+  --color-ink-800: #2a231e;
+  --color-ink-700: #3a312a;
+  --color-success: #2f6b3a;
+  --color-danger: #a3322a;
+  --color-warning: #9a6a12;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --animate-fade-in: fade-in 0.25s ease-out;
+  --animate-rise: rise 0.3s ease-out;
+}
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+html, body { background: var(--color-chalk); color: var(--color-ink); }
+.dark body { background: #17120f; color: #f3ede3; }
+
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+.wordmark { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-hide); }
+.dark .label { color: var(--color-acacia); }
+
+@utility card { @apply rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-ink-800 dark:ring-white/10; }
+@utility input { @apply w-full rounded-xl border border-chalk-200 bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-ink/40 focus:border-grain focus:ring-2 focus:ring-acacia/40 disabled:opacity-60 dark:border-white/15 dark:bg-ink-700 dark:text-chalk; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-hide text-chalk hover:bg-hide-600 active:bg-grain; }
+@utility btn-secondary { @apply btn bg-chalk-200 text-ink hover:bg-chalk dark:bg-white/10 dark:text-chalk dark:hover:bg-white/15; }
+@utility btn-ghost { @apply btn text-hide hover:bg-hide/10 dark:text-acacia; }
+@utility btn-danger { @apply btn bg-danger text-white hover:opacity-90; }
+@utility link { @apply font-medium text-hide underline-offset-4 hover:underline dark:text-acacia; }
+@utility table-base {
+  @apply w-full text-left text-sm;
+  & th { @apply whitespace-nowrap border-b border-chalk-200 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink/60 dark:border-white/10 dark:text-chalk/60; }
+  & td { @apply border-b border-chalk-200/70 px-3 py-2.5 align-top dark:border-white/5; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

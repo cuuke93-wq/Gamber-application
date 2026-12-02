@@ -387,6 +387,7 @@ export class PaymentsController {
     const out: any = await present(i);
     if (i.payerUserId === u.id && ['awaiting_member'].includes(i.status)) out.methods = await availableMethods(i, u.id);
     if (i.source === 'qr_dynamic' && i.status === 'awaiting_member' && i.payerUserId !== u.id) out.qrPayload = dynamicQrPayload(i);
+    if (i.payerUserId !== u.id && !hasPerm(u, 'payments.view')) { out.claimed = !!i.payerUserId; delete out.payerUserId; }
     return out;
   }
 

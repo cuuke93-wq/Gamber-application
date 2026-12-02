@@ -257,7 +257,7 @@ export class HospitalsController {
     const level = (await activeMembership(r.a.userId))?.level;
     const snap = (await queueSnapshot(r.b.id, r.a.appointmentDate)).find((s) => s.doctorId === r.d.id);
     return {
-      id: r.a.id, bookingRef: r.a.bookingRef, status: r.a.status, member: r.member, memberNumber: r.memberNumber, hospital: r.b.name, hospitalAddress: r.b.address,
+      id: r.a.id, doctorId: r.d.id, bookingRef: r.a.bookingRef, status: r.a.status, member: r.member, memberNumber: r.memberNumber, hospital: r.b.name, hospitalAddress: r.b.address,
       doctor: r.d.fullName, specialty: r.d.specialty, department: r.dept, date: r.a.appointmentDate, time: r.a.slotTime,
       queueNumber: r.t?.code ?? null, queueStatus: r.t?.status ?? null, nowServing: snap?.current ?? null, waitingAhead: r.t ? snap?.waiting : null,
       feeMinor: r.a.feeMinor, discountMinor: r.a.discountMinor, currency: r.a.currency, vipPrivileges: level === 'vip' ? r.b.vipPrivileges : null,
