@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| `apps/api` | NestJS + TypeScript REST API, PostgreSQL (Drizzle ORM), 222 endpoints |
+| `apps/api` | NestJS + TypeScript REST API, PostgreSQL (Drizzle ORM), 225 endpoints |
 | `apps/web` | Next.js 15 + React 19 + Tailwind v4 web app (responsive, light/dark, PWA manifest) |
 | `docs/` | [Architecture & database](docs/ARCHITECTURE.md) · [Security assessment](docs/SECURITY.md) · [API reference](docs/API.md) · [Payment & provider integrations](docs/INTEGRATIONS.md) · [Deployment](docs/DEPLOYMENT.md) · Guides for [administrators](docs/guides/ADMIN.md), [businesses](docs/guides/BUSINESS.md), [members](docs/guides/MEMBER.md) |
 
@@ -62,9 +62,17 @@ npm test                                 # API: 30 unit tests (financial rules) 
 node apps/web/e2e/walkthrough.mjs        # browser walkthrough of all roles (needs both apps running on fresh demo data)
 ```
 
+```bash
+node apps/web/e2e/website.mjs            # public website: all 20 pages on desktop + phone, links, enquiry form → admin, filters, registration hand-off
+```
+
+Run each browser suite against a freshly started API: login is rate-limited (10/min per IP), so running both back to back can trip the limit.
+
 The end-to-end suites cover every acceptance criterion: registration → verification → Standard membership → shopping with server-side discounts → VIP qualification and automatic upgrade → BNPL $50 limit (including concurrent draws) → business registration and approval → products → dynamic and static QR payments → signed callbacks (replay, forgery and amount tampering rejected) → receipts → refunds → hospital booking (concurrent double-booking prevented) → atomic queue numbers → reception and TV display → hotel double-booking prevention → commissions, settlements (ledger-reconciled, four-eyes) and revenue → permission and data-exposure checks.
 
 ## What is implemented
+
+- **Public website** (same app, same API): Home, About, How GAMBER works, Membership benefits, Standard membership, VIP membership (with live progress when signed in), Explore businesses (country/city/type/category/search), Marketplace, Hotels, Hospitals & clinics, Business / Hospital / Hotel registration (hands off into the real verified application flow), Become a partner, Contact us, FAQ, Login, Member registration, Privacy Policy, Terms. Contact and partnership forms are stored and triaged under Admin → Website enquiries. Testimonials are clearly labelled demo content.
 
 - **Identity & security**: scrypt password hashing, httpOnly session cookies + CSRF header, account lockout, OTP email/phone verification, optional TOTP 2FA, transaction PIN with lockout, role-based access control (platform roles + per-business staff permissions), rate limiting, Helmet, AES-256-GCM encryption of ID numbers, salaries, guarantor and bank details, encrypted private document storage with access logs, append-only audit log (database-enforced).
 - **Members**: 6-step application with document uploads, statuses Draft → Pending Review → Info Required / Approved / Rejected / Suspended, member IDs per city (`GGAR-0001`), signed digital cards (Standard & VIP designs) verifiable by businesses.

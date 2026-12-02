@@ -19,7 +19,9 @@ function LoginForm() {
   const finish = async () => {
     await refresh();
     const me = await api('/auth/me');
-    window.location.href = params.get('next') ?? homeFor(me);
+    // Only same-site paths: rejects absolute URLs, protocol-relative "//host" and backslash tricks (open-redirect protection).
+    const next = params.get('next');
+    window.location.href = next && /^\/(?![\/\\])/.test(next) ? next : homeFor(me);
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +54,7 @@ export default function LoginPage() {
       <div className="hidden flex-col justify-between bg-hide p-12 text-chalk md:flex" style={{ background: 'linear-gradient(160deg,#6B3A1E,#2a1d15)' }}>
         <Link href="/"><Logo size={40} reversed /></Link>
         <div>
-          <h1 className="font-display text-5xl font-bold leading-tight">Welcome back.</h1>
+          <p className="font-display text-5xl font-bold leading-tight">Welcome back.</p>
           <p className="mt-4 max-w-md text-lg text-chalk/80">Members, business owners, staff and administrators all sign in here.</p>
         </div>
         <div className="flex items-center gap-3 text-sm text-chalk/70"><span className="h-0.5 w-10 bg-acacia" />SHOP • SAVE • ENJOY</div>
@@ -60,7 +62,7 @@ export default function LoginPage() {
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-8 inline-block md:hidden"><Logo size={36} /></Link>
-          <h2 className="font-display text-3xl font-bold">Sign in</h2>
+          <h1 className="font-display text-3xl font-bold">Sign in</h1>
           <p className="mb-6 mt-1 text-ink/60 dark:text-chalk/60">New to GAMBER? <Link href="/register" className="link">Create an account</Link></p>
           <Suspense><LoginForm /></Suspense>
           {env?.demo && (

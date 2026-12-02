@@ -23,6 +23,7 @@ Create custom roles and administrator accounts in **Roles & admins**.
 - **Revenue**: commission, subscription and advertising income by month, country, city, category and business. Customer sales and BNPL balances are shown separately and are not revenue.
 - **Advertising**: approve or reject paid ads (rejection refunds the business).
 - **Support**: tickets sorted by priority; reply, add internal notes, change status.
+- **Website enquiries**: messages from the public Contact, Partner, Hospital and Hotel registration pages. Open one to see the details, add an internal note, mark it in progress or close it. Reply by email or phone; the reference (INQ-…) is what the sender was given.
 - **Hospitals & queues / Hotels**: live operational monitoring.
 
 ## Configuration

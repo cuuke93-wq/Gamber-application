@@ -18,6 +18,8 @@ function RegisterForm() {
   const [phoneCode, setPhoneCode] = useState('');
   const [emailCode, setEmailCode] = useState('');
   const mismatch = v.confirm && v.password !== v.confirm;
+  const kind = ['hospital', 'hotel'].includes(params.get('kind') ?? '') ? params.get('kind') : null;
+  const businessNext = `/business/register${kind ? `?kind=${kind}` : ''}`;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +34,7 @@ function RegisterForm() {
     if (phoneCode) await post('/auth/verify', { purpose: 'phone', code: phoneCode });
     if (emailCode) await post('/auth/verify', { purpose: 'email', code: emailCode });
     await refresh();
-    window.location.href = type === 'member' ? '/member/application' : '/business/register';
+    window.location.href = type === 'member' ? '/member/application' : businessNext;
   }, 'Verified');
 
   if (codes) return (
@@ -42,7 +44,7 @@ function RegisterForm() {
       <Field label="SMS code"><Input inputMode="numeric" maxLength={6} value={phoneCode} onChange={(e) => setPhoneCode(e.target.value)} /></Field>
       <Field label="Email code"><Input inputMode="numeric" maxLength={6} value={emailCode} onChange={(e) => setEmailCode(e.target.value)} /></Field>
       <Button busy={busy} onClick={verify} disabled={!phoneCode && !emailCode} className="w-full py-3">Verify &amp; continue</Button>
-      <button onClick={() => (window.location.href = type === 'member' ? '/member/application' : '/business/register')} className="btn-ghost w-full">Skip for now</button>
+      <button onClick={() => (window.location.href = type === 'member' ? '/member/application' : businessNext)} className="btn-ghost w-full">Skip for now</button>
     </div>
   );
 

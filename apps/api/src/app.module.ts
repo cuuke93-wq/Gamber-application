@@ -15,11 +15,12 @@ import { HospitalsController } from './modules/hospitals';
 import { HotelsController } from './modules/hotels';
 import { RevenueController } from './modules/revenue';
 import { AdminController } from './modules/admin';
+import { InquiriesController } from './modules/inquiries';
 import './modules/schedule';
 
 export const controllers: any[] = [
   AuthController, GeoController, MembersController, BusinessesController, SystemController, PricingController, PaymentsController,
-  CatalogController, BnplController, HospitalsController, HotelsController, RevenueController, AdminController,
+  CatalogController, BnplController, HospitalsController, HotelsController, RevenueController, AdminController, InquiriesController,
 ];
 
 @Module({

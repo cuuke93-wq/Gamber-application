@@ -30,26 +30,28 @@ export function Bell() {
 export function PublicHeader() {
   const { me } = useAuth();
   const [open, setOpen] = useState(false);
-  const links = [['Marketplace', '/market'], ['Hospitals', '/hospitals'], ['Hotels', '/hotels'], ['Membership', '/membership'], ['How it works', '/how-it-works'], ['For business', '/business-registration']];
+  const path = usePathname();
+  const links = [['Marketplace', '/market'], ['Businesses', '/businesses'], ['Hospitals', '/hospitals'], ['Hotels', '/hotels'], ['Membership', '/membership'], ['How it works', '/how-it-works'], ['Partners', '/partners']];
+  const on = (h: string) => path === h || path.startsWith(h + '/');
   return (
     <header className="sticky top-0 z-40 border-b border-chalk-200 bg-chalk/90 backdrop-blur dark:border-white/10 dark:bg-[#17120f]/90">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
         <Link href="/" aria-label="GAMBER home"><Logo size={34} /></Link>
-        <nav className="ml-6 hidden gap-1 lg:flex">
-          {links.map(([l, h]) => <Link key={h} href={h} className="rounded-lg px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hide/10 hover:text-hide dark:text-chalk/75">{l}</Link>)}
+        <nav aria-label="Main" className="ml-4 hidden gap-0.5 xl:flex">
+          {links.map(([l, h]) => <Link key={h} href={h} aria-current={on(h) ? 'page' : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium hover:bg-hide/10 hover:text-hide ${on(h) ? 'text-hide dark:text-acacia' : 'text-ink/75 dark:text-chalk/75'}`}>{l}</Link>)}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
-          {me ? <Link href={homeFor(me)} className="btn-primary py-2">My GAMBER</Link> : (
+          {me ? <Link href={homeFor(me)} className="btn-primary whitespace-nowrap py-2">My GAMBER</Link> : (
             <>
               <Link href="/login" className="btn-ghost hidden py-2 sm:inline-flex">Sign in</Link>
-              <Link href="/register" className="btn-primary py-2">Join GAMBER</Link>
+              <Link href="/register" className="btn-primary whitespace-nowrap px-3 py-2 sm:px-4">Join<span className="hidden sm:inline">&nbsp;GAMBER</span></Link>
             </>
           )}
-          <button className="rounded-lg p-2 text-2xl lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
+          <button className="rounded-lg p-2 text-2xl xl:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>☰</button>
         </div>
       </div>
-      {open && <nav className="flex flex-col border-t border-chalk-200 px-4 py-2 lg:hidden dark:border-white/10">{links.map(([l, h]) => <Link key={h} href={h} onClick={() => setOpen(false)} className="py-2.5 font-medium">{l}</Link>)}</nav>}
+      {open && <nav aria-label="Mobile" className="flex flex-col border-t border-chalk-200 px-4 py-2 xl:hidden dark:border-white/10">{[...links, ['Contact', '/contact'], ...(me ? [] : [['Sign in', '/login']])].map(([l, h]) => <Link key={h} href={h} onClick={() => setOpen(false)} className="py-2.5 font-medium">{l}</Link>)}</nav>}
     </header>
   );
 }
@@ -57,16 +59,20 @@ export function PublicHeader() {
 export function Footer() {
   return (
     <footer className="mt-20 bg-ink text-chalk">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Logo size={34} reversed />
           <p className="mt-3 text-sm text-chalk/70">Membership Shopping &amp; Services Marketplace.<br />SHOP • SAVE • ENJOY</p>
           <p className="mt-3 text-sm text-acacia">Garowe · Mogadishu · Nairobi</p>
+          <div className="mt-4 flex gap-2" aria-label="Social media (links coming soon)">
+            {['Facebook', 'Instagram', 'X', 'TikTok', 'LinkedIn'].map((n) => <span key={n} title={`${n} — link coming soon`} className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-chalk/60">{n}</span>)}
+          </div>
         </div>
         {[
-          ['Members', [['Join GAMBER', '/register'], ['Membership benefits', '/membership'], ['Marketplace', '/market'], ['Hospitals', '/hospitals'], ['Hotels', '/hotels']]],
-          ['Businesses', [['Register your business', '/business-registration'], ['How QR payments work', '/how-it-works'], ['Sign in', '/login']]],
-          ['GAMBER', [['About', '/about'], ['Contact', '/contact'], ['FAQ', '/faq'], ['Privacy policy', '/privacy'], ['Terms & conditions', '/terms']]],
+          ['Members', [['Join GAMBER', '/register'], ['Membership benefits', '/membership'], ['Standard membership', '/membership/standard'], ['VIP membership', '/membership/vip'], ['Sign in', '/login']]],
+          ['Explore', [['Marketplace', '/market'], ['Explore businesses', '/businesses'], ['Hospitals & clinics', '/hospitals'], ['Hotels', '/hotels'], ['How GAMBER works', '/how-it-works']]],
+          ['Partners', [['Register your business', '/business-registration'], ['Hospital registration', '/hospital-registration'], ['Hotel registration', '/hotel-registration'], ['Become a partner', '/partners']]],
+          ['GAMBER', [['About', '/about'], ['Contact us', '/contact'], ['FAQ', '/faq'], ['Privacy policy', '/privacy'], ['Terms & conditions', '/terms']]],
         ].map(([title, items]) => (
           <div key={title as string}>
             <div className="label !text-acacia">{title as string}</div>

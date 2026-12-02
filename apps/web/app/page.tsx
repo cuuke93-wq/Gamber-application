@@ -3,8 +3,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { PublicShell } from '@/components/shell';
 import { LogoMark, MembershipCard } from '@/components/brand';
-import { BusinessCard } from '@/components/cards';
-import { useApi } from '@/lib/hooks';
+import { BusinessCard, ProductCard } from '@/components/cards';
+import { Steps, Testimonials } from '@/components/marketing';
+import { post } from '@/lib/api';
+import { useRouter } from 'next/navigation';
+import { useAction, useApi, useAuth } from '@/lib/hooks';
 
 const CATEGORY_ICON: Record<string, string> = { basket: '🧺', cart: '🛒', sparkles: '✨', pill: '💊', phone: '📱', shirt: '👕', utensils: '🍽', coffee: '☕', bed: '🛏', hospital: '🏥', stethoscope: '🩺', dumbbell: '🏋', briefcase: '💼' };
 
@@ -14,6 +17,15 @@ export default function Home() {
   const home = useApi(`/market/home${cityId ? `?cityId=${cityId}` : ''}`);
   const hospitals = useApi(`/market/businesses?kind=hospital&pageSize=3${cityId ? `&cityId=${cityId}` : ''}`);
   const hotels = useApi(`/market/businesses?kind=hotel&pageSize=3${cityId ? `&cityId=${cityId}` : ''}`);
+  const products = useApi(`/market/products?pageSize=8&inStock=true${cityId ? `&cityId=${cityId}` : ''}`);
+  const { me } = useAuth();
+  const router = useRouter();
+  const { busy, run } = useAction();
+  const add = (productId: string) => {
+    if (!me) return router.push('/login?next=/market');
+    if (me.accountType !== 'member') return router.push('/market');
+    run(() => post('/cart', { productId, quantity: 1 }), 'Added to cart');
+  };
 
   return (
     <PublicShell>
@@ -26,7 +38,7 @@ export default function Home() {
             <p className="mt-5 max-w-xl text-lg text-ink/70 dark:text-chalk/70">GAMBER connects verified members with trusted shops, pharmacies, restaurants, hospitals and hotels. Scan, pay and save up to 10% — every time.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/register" className="btn-primary px-6 py-3 text-base">Join GAMBER — free</Link>
-              <Link href="/market" className="btn-secondary px-6 py-3 text-base">Browse the marketplace</Link>
+              <Link href="/market" className="btn-secondary px-6 py-3 text-base">Explore the marketplace</Link>
             </div>
             <div className="mt-6 flex items-center gap-3 text-sm text-ink/60 dark:text-chalk/60"><span className="h-0.5 w-10 bg-acacia" /> Built to stand.</div>
           </div>
@@ -58,6 +70,14 @@ export default function Home() {
             </ul>
           </div>
         </div>
+      </section>
+
+      <div className="mx-auto flex max-w-7xl flex-wrap gap-3 px-4"><Link href="/membership/standard" className="link">Standard membership →</Link><Link href="/membership/vip" className="link">VIP membership →</Link><Link href="/membership" className="link">Compare benefits →</Link></div>
+
+      {/* How it works for members */}
+      <section className="mx-auto max-w-7xl px-4 py-12">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><div className="label">How it works</div><h2 className="mt-2 font-display text-3xl font-bold">Join once. Save everywhere.</h2></div><Link href="/how-it-works" className="link text-sm">Full guide →</Link></div>
+        <div className="mt-6"><Steps items={[['Register', 'Create your account with your phone and email.'], ['Get verified', 'Submit your ID and details. Our team approves your membership.'], ['Get your card', 'Your digital card and Member ID appear in the app.'], ['Shop & save', 'Scan to pay or order online. 5% off — 10% when you reach VIP.']]} /></div>
       </section>
 
       {/* Launch cities */}
@@ -99,8 +119,16 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-6">
         <div className="flex items-end justify-between"><h2 className="font-display text-2xl font-bold">Featured businesses</h2><Link href="/market" className="link text-sm">See all →</Link></div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {home.data?.featured?.filter((b: any) => !['hospital', 'hotel'].includes(b.kind)).map((b: any) => <BusinessCard key={b.id} b={b} />)}
+          {home.data?.featured?.filter((b: any) => !['hospital', 'hotel'].includes(b.kind)).slice(0, 4).map((b: any) => <BusinessCard key={b.id} b={b} />)}
         </div>
+      </section>
+
+      {/* Featured products & offers */}
+      <section className="mx-auto max-w-7xl px-4 py-6">
+        <div className="flex items-end justify-between"><div><h2 className="font-display text-2xl font-bold">Featured products &amp; offers</h2><p className="mt-1 text-sm text-ink/60 dark:text-chalk/60">Original price, member discount and final price — calculated by GAMBER.</p></div><Link href="/market" className="link text-sm">Shop all →</Link></div>
+        {products.data && !products.data.items.length ? <p className="mt-4 text-sm text-ink/60 dark:text-chalk/60">Products from participating businesses will appear here.</p> : (
+          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">{products.data?.items.map((p: any) => <ProductCard key={p.id} p={p} onAdd={() => add(p.id)} busy={busy} />)}</div>
+        )}
       </section>
 
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-2">
@@ -129,6 +157,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Available cities and countries */}
+      <section className="mx-auto max-w-7xl px-4 py-8">
+        <div className="label">Where we are</div>
+        <h2 className="mt-2 font-display text-3xl font-bold">Available cities &amp; countries</h2>
+        <p className="mt-1 text-ink/65 dark:text-chalk/65">One membership across every launch city. More cities and countries are coming.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {(home.data?.cities ?? []).map((c: any) => {
+            const city = geo.data?.cities.find((x: any) => x.id === c.id);
+            const country = geo.data?.countries.find((x: any) => x.id === city?.countryId);
+            return (
+              <Link key={c.id} href={`/businesses?cityId=${c.id}`} className="card group p-6 transition hover:-translate-y-0.5 hover:ring-acacia">
+                <div className="text-sm font-semibold text-ink/55 dark:text-chalk/55">{country?.name ?? ''}</div>
+                <div className="mt-1 font-display text-2xl font-bold">{c.name}</div>
+                <div className="mt-3 text-sm"><span className="font-bold text-hide dark:text-acacia">{c.businesses}</span> verified businesses · {country?.defaultCurrency ?? ''}{country?.defaultCurrency && country.defaultCurrency !== 'USD' ? ' & USD' : ''}</div>
+                <div className="mt-3 text-sm font-semibold text-hide group-hover:underline dark:text-acacia">Explore {c.name} →</div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Testimonials (demo) */}
+      <section className="mx-auto max-w-7xl px-4 py-8">
+        <div className="label">Members &amp; partners</div>
+        <h2 className="mt-2 mb-4 font-display text-3xl font-bold">What people say</h2>
+        <Testimonials />
+      </section>
+
       {/* BNPL + business promo */}
       <section className="mx-auto grid max-w-7xl gap-5 px-4 py-4 md:grid-cols-2">
         <div className="card p-8">
@@ -140,7 +196,12 @@ export default function Home() {
           <div className="label">For businesses</div>
           <h3 className="mt-2 font-display text-2xl font-bold">Bring GAMBER members to your door</h3>
           <p className="mt-2 text-ink/70 dark:text-chalk/70">Get a verified QR code, accept digital payments, publish products, manage staff and receive settlements with clear statements.</p>
-          <Link href="/business-registration" className="btn-primary mt-5">Register your business</Link>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/business-registration" className="btn-primary">Register your business</Link>
+            <Link href="/hospital-registration" className="btn-secondary">Hospitals</Link>
+            <Link href="/hotel-registration" className="btn-secondary">Hotels</Link>
+            <Link href="/partners" className="btn-ghost">Become a partner →</Link>
+          </div>
         </div>
       </section>
     </PublicShell>

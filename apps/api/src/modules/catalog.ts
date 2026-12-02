@@ -221,13 +221,14 @@ export class CatalogController {
   @Public() @Get('market/products')
   async products(@Query() q: unknown, @CurrentUser() u?: AuthUser) {
     const d = parse(zPage.extend({
-      q: z.string().max(100).optional(), categoryId: z.string().uuid().optional(), cityId: z.string().uuid().optional(), businessId: z.string().uuid().optional(),
+      q: z.string().max(100).optional(), categoryId: z.string().uuid().optional(), cityId: z.string().uuid().optional(), countryId: z.string().uuid().optional(), businessId: z.string().uuid().optional(),
       minPrice: zMoneyMajor.optional(), maxPrice: zMoneyMajor.optional(), sort: z.enum(['newest', 'price_asc', 'price_desc', 'name']).default('newest'), inStock: z.coerce.boolean().optional(),
     }), q);
     const conds = [eq(schema.products.status, 'active'), eq(schema.businesses.status, 'approved')] as any[];
     if (d.q) conds.push(or(ilike(schema.products.name, `%${d.q}%`), ilike(schema.products.description, `%${d.q}%`), ilike(schema.businesses.name, `%${d.q}%`)));
     if (d.categoryId) conds.push(or(eq(schema.products.categoryId, d.categoryId), eq(schema.businesses.categoryId, d.categoryId)));
     if (d.cityId) conds.push(eq(schema.businesses.cityId, d.cityId));
+    if (d.countryId) conds.push(eq(schema.businesses.countryId, d.countryId));
     if (d.businessId) conds.push(eq(schema.businesses.id, d.businessId));
     if (d.minPrice !== undefined) conds.push(gte(schema.products.priceMinor, d.minPrice));
     if (d.maxPrice !== undefined) conds.push(lte(schema.products.priceMinor, d.maxPrice));
@@ -252,13 +253,14 @@ export class CatalogController {
   async businesses(@Query() q: unknown) {
     const d = parse(zPage.extend({
       q: z.string().max(100).optional(), categoryId: z.string().uuid().optional(), kind: z.enum(['retail', 'food', 'hospital', 'hotel', 'service']).optional(),
-      cityId: z.string().uuid().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional(), radiusKm: z.coerce.number().min(0.5).max(500).default(25),
+      cityId: z.string().uuid().optional(), countryId: z.string().uuid().optional(), lat: z.coerce.number().optional(), lng: z.coerce.number().optional(), radiusKm: z.coerce.number().min(0.5).max(500).default(25),
     }), q);
     const conds = [eq(schema.businesses.status, 'approved')] as any[];
     if (d.q) conds.push(or(ilike(schema.businesses.name, `%${d.q}%`), ilike(schema.businesses.description, `%${d.q}%`)));
     if (d.categoryId) conds.push(eq(schema.businesses.categoryId, d.categoryId));
     if (d.kind) conds.push(eq(schema.businesses.kind, d.kind));
     if (d.cityId) conds.push(eq(schema.businesses.cityId, d.cityId));
+    if (d.countryId) conds.push(eq(schema.businesses.countryId, d.countryId));
     const near = d.lat !== undefined && d.lng !== undefined;
     const distance = near ? sql<number>`(6371 * acos(least(1, cos(radians(${d.lat})) * cos(radians(${schema.businesses.lat})) * cos(radians(${schema.businesses.lng}) - radians(${d.lng})) + sin(radians(${d.lat})) * sin(radians(${schema.businesses.lat})))))` : sql<number>`null`;
     if (near) conds.push(sql`${schema.businesses.lat} is not null`, sql`${distance} <= ${d.radiusKm}`);

@@ -73,7 +73,7 @@ Database-level integrity (migration `0001_integrity_constraints.sql`): hotel dou
 
 ## Web app (`apps/web`)
 
-Route groups: public site (`/`, `/market`, `/hospitals`, `/hotels`, info pages), `/member/*`, `/business/[id]/*` (with hospital and hotel sections shown by business type and staff permission), `/admin/*` (menu filtered by permission), `/display/[token]` (TV queue screen), shared `/notifications`, `/settings`, `/support`, `/receipts/[number]`. Brand tokens (Hide Brown, Acacia, Grain, Chalk, Ink; Space Grotesk + Inter) are in `app/globals.css`; logo and cards in `components/brand.tsx`.
+Route groups: public site (`/`, `/market`, `/businesses`, `/hospitals`, `/hotels`, `/membership{,/standard,/vip}`, `/hospital-registration`, `/hotel-registration`, `/partners`, `/contact`, info pages in `app/[page]`; shared blocks in `components/marketing.tsx`), `/member/*`, `/business/[id]/*` (with hospital and hotel sections shown by business type and staff permission), `/admin/*` (menu filtered by permission), `/display/[token]` (TV queue screen), shared `/notifications`, `/settings`, `/support`, `/receipts/[number]`. Brand tokens (Hide Brown, Acacia, Grain, Chalk, Ink; Space Grotesk + Inter) are in `app/globals.css`; logo and cards in `components/brand.tsx`.
 
 ### Mapping of required pages
 

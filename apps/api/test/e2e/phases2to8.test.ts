@@ -440,6 +440,27 @@ describe('Phases 2–8', () => {
       assert.ok(logs.total >= 1);
     });
 
+    test('public website enquiries: anonymous submit, validation, honeypot, staff-only triage', async () => {
+      const visitor = new Api();
+      const geo = await visitor.get('/geo');
+      const nairobi = geo.cities.find((c: any) => c.name === 'Nairobi');
+      const r = await visitor.post('/public/inquiries', { kind: 'hospital', name: 'Dr. Achieng', email: 'Clinic@Example.org', organisation: 'Westlands Clinic', cityId: nairobi.id, topic: 'List our clinic', message: 'We would like to offer GAMBER bookings to our patients.' });
+      assert.match(r.reference, /^INQ-/);
+      await visitor.post('/public/inquiries', { name: 'x', email: 'not-an-email', topic: 'Hi', message: 'short' }, 400);
+      const bot = await visitor.post('/public/inquiries', { name: 'Bot Name', email: 'bot@example.org', topic: 'Spam', message: 'Buy cheap things now please', website: 'http://spam.example' });
+      assert.match(bot.reference, /^INQ-/);
+      await visitor.get('/admin/inquiries', 401);
+      await wanjiru.get('/admin/inquiries', 403);
+      const support = await login('support@demo.gamber.app');
+      const list = await support.get('/admin/inquiries?kind=hospital');
+      const mine = list.items.find((i: any) => i.reference === r.reference);
+      assert.equal(mine.email, 'clinic@example.org');
+      assert.equal(mine.city, 'Nairobi');
+      assert.ok(!(await support.get('/admin/inquiries?pageSize=100')).items.some((i: any) => i.reference === bot.reference), 'honeypot submissions are not stored');
+      const upd = await support.patch(`/admin/inquiries/${mine.id}`, { status: 'in_progress', staffNote: 'Called back' });
+      assert.equal(upd.status, 'in_progress');
+    });
+
     test('expiry job closes abandoned payment intents and releases stock', async () => {
       const r = await admin.post('/admin/jobs/expire-payment-intents/run');
       assert.ok(typeof r.expired === 'number');

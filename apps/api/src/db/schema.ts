@@ -1013,3 +1013,23 @@ export const auditLogs = pgTable('audit_logs', {
   data: jsonb('data'),
   createdAt: createdAt(),
 }, (t) => [index('audit_entity').on(t.entityType, t.entityId), index('audit_created').on(t.createdAt)]);
+
+/** Enquiries submitted from the public website (contact form, partnership and business/hospital/hotel interest). */
+export const publicInquiries = pgTable('public_inquiries', {
+  id: id(),
+  reference: text('reference').notNull().unique(),
+  kind: text('kind', { enum: ['contact', 'partnership', 'business', 'hospital', 'hotel'] }).notNull(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  organisation: text('organisation'),
+  cityId: uuid('city_id').references(() => cities.id),
+  topic: text('topic').notNull(),
+  message: text('message').notNull(),
+  userId: uuid('user_id').references(() => users.id),
+  status: text('status', { enum: ['new', 'in_progress', 'closed'] }).notNull().default('new'),
+  assignedTo: uuid('assigned_to').references(() => users.id),
+  staffNote: text('staff_note'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index('public_inquiries_status').on(t.status, t.createdAt)]);

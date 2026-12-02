@@ -97,6 +97,7 @@ export const adminNav = (me: Me | null): NavItem[] => {
     { label: 'Hospitals & queues', href: '/admin/hospitals', icon: '✚', show: can('hospitals.monitor'), section: 'Services' },
     { label: 'Hotels', href: '/admin/hotels', icon: '🛏', show: can('hotels.monitor') },
     { label: 'Support', href: '/admin/support', icon: '?', show: can('support.handle') },
+    { label: 'Website enquiries', href: '/admin/inquiries', icon: '✉', show: can('support.handle') },
     { label: 'Notifications', href: '/admin/notifications', icon: '🔔', show: can('notifications.manage') },
     { label: 'Reports', href: '/admin/reports', icon: '📊', show: can('reports.view') },
     { label: 'Countries & cities', href: '/admin/geo', icon: '🌍', show: can('geo.manage'), section: 'System' },

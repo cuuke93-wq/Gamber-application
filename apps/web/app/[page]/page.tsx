@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PublicShell } from '@/components/shell';
+import { StartBusinessRegistration } from '@/components/marketing';
 
-/** Static informational pages: About, How it works, Membership, Business registration, Contact, FAQ, Privacy, Terms. */
+/** Static informational pages: About, How it works, Business registration, FAQ, Privacy, Terms. */
 const H = ({ children }: { children: ReactNode }) => <h2 className="mt-10 font-display text-2xl font-bold">{children}</h2>;
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3 text-ink/75 dark:text-chalk/75">{children}</p>;
 const L = ({ items }: { items: ReactNode[] }) => <ul className="mt-3 space-y-2 text-ink/75 dark:text-chalk/75">{items.map((x, i) => <li key={i} className="flex gap-2"><span className="text-acacia">●</span><span>{x}</span></li>)}</ul>;
@@ -31,21 +32,6 @@ const PAGES: Record<string, { title: string; lead: string; body: ReactNode }> = 
       <L items={['Register your business with your licence, registration certificate and owner ID.', 'After approval, publish products and services, create staff accounts and print your QR code.', 'Receive payments, track sales and receive settlements with a downloadable statement.']} />
     </>,
   },
-  membership: {
-    title: 'Membership benefits', lead: 'Standard membership is free. VIP is earned.',
-    body: <>
-      <H>Standard</H>
-      <L items={['5% discount on eligible products and services', 'Access to all participating businesses, hotels, hospitals and restaurants', 'QR payments, digital receipts and shopping history', 'Member promotions and notifications']} />
-      <H>VIP</H>
-      <L items={['Qualify by completing USD 300 equivalent of settled purchases in one calendar month (cancelled, refunded or reversed purchases do not count)', '10% discount at coffee shops, grocery stores, supermarkets, cosmetics, pharmacies, restaurants and other approved categories', 'VIP privileges at participating hotels and hospitals — agreed priority services and benefits, never free treatment or guaranteed medical priority', 'Access to VIP-only promotions', 'Eligibility to apply for VIP Credit (Buy Now Pay Later), subject to separate approval', 'Priority customer support and a VIP digital card']} />
-      <H>Discount table</H>
-      <div className="mt-4 overflow-x-auto"><table className="table-base card"><thead><tr><th>Category</th><th>Standard</th><th>VIP</th></tr></thead><tbody>
-        {[['Groceries, supermarkets, coffee shops, cosmetics, pharmacies, restaurants', '5%', '10%'], ['Electronics, clothing', '5%', 'Configurable'], ['Hotels, hospitals', '5%', 'VIP privileges']].map((r) => <tr key={r[0]}>{r.map((c) => <td key={c}>{c}</td>)}</tr>)}
-      </tbody></table></div>
-      <P>Discounts are configured by GAMBER and may vary by city, business or promotion. Discounts do not stack unless a promotion says so.</P>
-      <Link href="/register" className="btn-primary mt-8">Join GAMBER</Link>
-    </>,
-  },
   'business-registration': {
     title: 'Grow with GAMBER', lead: 'Reach verified members in Garowe, Mogadishu and Nairobi and accept secure QR payments.',
     body: <>
@@ -55,17 +41,10 @@ const PAGES: Record<string, { title: string; lead: string; body: ReactNode }> = 
       <L items={['Business registration number and certificate', 'Business licence and any required permits', 'Owner identification', 'Bank or approved payment-provider account for settlements']} />
       <H>Plans</H>
       <P>Basic (free listing, up to 25 products), Premium and Enterprise plans are available in USD, SOS and KES. A configurable commission applies to completed transactions.</P>
-      <Link href="/register?type=business" className="btn-primary mt-8">Register your business</Link>
-    </>,
-  },
-  contact: {
-    title: 'Contact us', lead: 'We are here to help members and businesses.',
-    body: <>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        {[['Garowe', 'Main Road, Garowe, Puntland'], ['Mogadishu', 'Maka Al Mukarama Rd, Mogadishu'], ['Nairobi', 'Westlands, Nairobi']].map(([c, a]) => <div key={c} className="card p-5"><div className="font-display font-bold">{c}</div><div className="mt-1 text-sm text-ink/70 dark:text-chalk/70">{a}</div></div>)}
-      </div>
-      <P>Members and businesses can open a support ticket from their dashboard for the fastest response. VIP members receive priority support.</P>
-      <P>Email: support@gamber.example</P>
+      <H>Hospitals, clinics and hotels</H>
+      <P>Healthcare providers and hotels use the same registration with extra tools: departments, doctors, queues and TV displays for hospitals; rooms, availability and reservations for hotels.</P>
+      <div className="mt-4 flex flex-wrap gap-3"><Link href="/hospital-registration" className="btn-secondary">Hospital &amp; clinic registration</Link><Link href="/hotel-registration" className="btn-secondary">Hotel registration</Link><Link href="/partners" className="btn-secondary">Become a partner</Link></div>
+      <div className="mt-8"><StartBusinessRegistration label="Register your business" /></div>
     </>,
   },
   faq: {
@@ -78,6 +57,10 @@ const PAGES: Record<string, { title: string; lead: string; body: ReactNode }> = 
         ['Does VIP give me free hotel nights or medical treatment?', 'No. VIP privileges are specific benefits agreed with each hotel or hospital, such as a dedicated reception desk or late checkout.'],
         ['How does Buy Now Pay Later work?', 'VIP members can apply separately. If approved you receive a credit limit (initially up to USD 50). Repay within 30 days to restore your limit. GAMBER charges no interest or fees. The service is only offered where GAMBER is authorised.'],
         ['Which payment methods are supported?', 'EVC Plus, eDahab, Sahal and ZAAD in Somalia; M-Pesa and Airtel Money in Kenya; plus supported banks and cards — each activated as provider agreements are completed.'],
+        ['Which cities and countries are available?', 'GAMBER launches in Garowe and Mogadishu (Somalia) and Nairobi (Kenya). More cities and countries will be added; your membership works in every participating city.'],
+        ['Which currencies are supported?', 'USD, Somali Shilling (SOS) and Kenyan Shilling (KES). VIP qualification is measured in USD equivalent using the exchange rate recorded on each transaction.'],
+        ['Are payments live?', 'Not yet. Until each provider agreement is signed and certified, payments run in a clearly labelled sandbox where no real money moves. A sandbox payment is never shown as a live transaction.'],
+        ['How do I list my hospital, clinic or hotel?', 'Create a business-owner account and choose the hospital or hotel registration. After verification you can add doctors and schedules, or rooms and prices.'],
         ['Can a business see my personal details?', 'No. Businesses see your member number and what you purchased from them, never your ID, salary or guarantor details.'],
       ].map(([q, a]) => <details key={q} className="card mt-3 p-5"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-2 text-ink/75 dark:text-chalk/75">{a}</p></details>)}
     </>,

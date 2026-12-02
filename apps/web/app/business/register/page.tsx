@@ -1,18 +1,28 @@
 'use client';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { RoleShell } from '@/components/role-shells';
 import { Button, Card, Field, Input, Loading, Notice, PageHeader, Select, Textarea } from '@/components/ui';
 import { post } from '@/lib/api';
 import { useAction, useApi, useAuth, useRequireAuth } from '@/lib/hooks';
 
-export default function RegisterBusiness() {
+export default function RegisterBusinessPage() {
+  return <Suspense fallback={<Loading />}><RegisterBusiness /></Suspense>;
+}
+
+function RegisterBusiness() {
   const { ready } = useRequireAuth();
   const { refresh, me } = useAuth();
   const geo = useApi('/geo');
   const router = useRouter();
+  const params = useSearchParams();
+  const kind = ['hospital', 'hotel'].includes(params.get('kind') ?? '') ? (params.get('kind') as 'hospital' | 'hotel') : null;
   const { busy, run } = useAction();
   const [f, setF] = useState<any>({ name: '', categoryId: '', description: '', countryId: '', cityId: '', district: '', address: '', lat: '', lng: '', phone: '', email: '', registrationNumber: '', currency: '', legalName: '', idNumber: '', ownerPhone: '', bankName: '', accountHolder: '', accountNumber: '', paymentProviderDetails: '' });
+  const categories = (geo.data?.categories ?? []).filter((c: any) => !kind || c.kind === kind);
+  useEffect(() => {
+    if (kind && categories.length === 1) setF((prev: any) => (prev.categoryId ? prev : { ...prev, categoryId: categories[0].id }));
+  }, [kind, categories.length]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ready || !geo.data) return <Loading />;
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   const country = geo.data.countries.find((c: any) => c.id === f.countryId);
@@ -30,13 +40,13 @@ export default function RegisterBusiness() {
 
   return (
     <RoleShell>
-      <PageHeader title="Register a business" subtitle="Only verified businesses can publish products and accept GAMBER payments." />
+      <PageHeader title={kind === 'hospital' ? 'Register a hospital or clinic' : kind === 'hotel' ? 'Register a hotel' : 'Register a business'} subtitle={kind === 'hospital' ? 'After approval you can add departments, doctors and schedules, take bookings and run the reception queue.' : kind === 'hotel' ? 'After approval you can add room types, rooms, prices and availability and accept reservations.' : 'Only verified businesses can publish products and accept GAMBER payments.'} />
       {me?.accountType === 'member' && <div className="mb-4"><Notice>You are registering a business from a member account. You can manage both from the same login.</Notice></div>}
       <div className="space-y-6">
         <Card title="Business information">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Business name"><Input value={f.name} onChange={set('name')} /></Field>
-            <Field label="Category"><Select value={f.categoryId} onChange={set('categoryId')} placeholder="Select" options={geo.data.categories.map((c: any) => ({ value: c.id, label: c.name }))} /></Field>
+            <Field label="Category"><Select value={f.categoryId} onChange={set('categoryId')} placeholder="Select" options={categories.map((c: any) => ({ value: c.id, label: c.name }))} /></Field>
             <Field label="Description" className="sm:col-span-2"><Textarea value={f.description} onChange={set('description')} /></Field>
             <Field label="Country"><Select value={f.countryId} onChange={(e) => setF({ ...f, countryId: e.target.value, cityId: '', currency: '' })} placeholder="Select" options={geo.data.countries.map((c: any) => ({ value: c.id, label: c.name }))} /></Field>
             <Field label="City"><Select value={f.cityId} onChange={set('cityId')} placeholder="Select" options={geo.data.cities.filter((c: any) => c.countryId === f.countryId).map((c: any) => ({ value: c.id, label: c.name }))} /></Field>

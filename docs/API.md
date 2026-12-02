@@ -19,6 +19,9 @@ Legend: 🌐 public · 🔑 signed-in user · 🛡 platform permission required 
 | POST | `/api/support/tickets` | 🔑 | open |
 | GET | `/api/support/tickets` | 🔑 | mine |
 | GET | `/api/support/tickets/:id` | 🔑 | ticket |
+| POST | `/api/public/inquiries` | 🌐 | website contact / partnership enquiry (5/min per IP; honeypot field `website`) |
+| GET | `/api/admin/inquiries` | 🛡 support.handle | list enquiries (`status`, `kind`, paging) |
+| PATCH | `/api/admin/inquiries/:id` | 🛡 support.handle | update status / internal note (audited) |
 | POST | `/api/support/tickets/:id/messages` | 🔑 | reply (multipart file upload) |
 | GET | `/api/admin/support` | 🛡 support.handle | queue |
 | PATCH | `/api/admin/support/:id` | 🛡 support.handle | update |
@@ -99,7 +102,7 @@ Legend: 🌐 public · 🔑 signed-in user · 🛡 platform permission required 
 | PATCH | `/api/businesses/:id/orders/:oid` | 🏪 | updateOrder |
 | GET | `/api/market/products` | 🌐 | products |
 | GET | `/api/market/products/:id` | 🌐 | product |
-| GET | `/api/market/businesses` | 🌐 | businesses |
+| GET | `/api/market/businesses` | 🌐 | businesses (`q`, `categoryId`, `kind`, `countryId`, `cityId`, `lat`/`lng`/`radiusKm`) |
 | GET | `/api/market/businesses/:slug` | 🌐 | business |
 | GET | `/api/market/home` | 🌐 | home |
 | POST | `/api/market/businesses/:id/reviews` | 🔑 | review |
