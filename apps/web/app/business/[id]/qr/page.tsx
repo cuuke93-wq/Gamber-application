@@ -51,6 +51,7 @@ export default function QrPos() {
                     <QrSvg svg={request.svg} size={260} />
                     <div className="text-sm">{current?.status === 'pending_provider' ? 'Customer is authorising the payment…' : current?.claimed ? `Member scanned · pays ${money(current.finalMinor, business.currency)} after discount` : 'Ask the customer to scan with the GAMBER app'}</div>
                     <div className="font-mono text-xs text-ink/50">{request.intent.reference}</div>
+                    <details className="w-full max-w-xs text-left text-xs"><summary className="cursor-pointer text-ink/60">Camera not working? Show code</summary><code data-testid="pay-code" className="mt-1 block break-all rounded bg-chalk p-2 dark:bg-white/5">{request.payload}</code></details>
                   </>
                 )}
                 <div className="flex gap-2">

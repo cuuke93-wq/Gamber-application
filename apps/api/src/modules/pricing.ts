@@ -46,7 +46,8 @@ export async function quote(conn: DbOrTx, userId: string | null, business: typeo
   const discountMinor = priced.reduce((s, p) => s + p.discountMinor, 0);
   return {
     level, currency: business.currency, lines: priced, originalMinor: total, discountMinor, finalMinor: total - discountMinor,
-    bps: total ? Math.round((discountMinor * 10_000) / total) : 0, ruleIds: [...ruleIds],
+    // Report the rule rate when every line shares it (rounding to cents would otherwise show e.g. 5.04%).
+    bps: priced.every((p) => p.bps === priced[0]?.bps) ? (priced[0]?.bps ?? 0) : total ? Math.round((discountMinor * 10_000) / total) : 0, ruleIds: [...ruleIds],
   };
 }
 

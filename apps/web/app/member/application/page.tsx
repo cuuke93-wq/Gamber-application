@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Card, FilePick, Field, Input, Loading, Notice, PageHeader, Select, Textarea } from '@/components/ui';
 import { del, post, privateFileUrl, put, upload } from '@/lib/api';
 import { humanize } from '@/lib/format';
@@ -17,8 +17,11 @@ export default function Application() {
   const a = app.data;
   const editable = a && ['draft', 'info_required'].includes(a.status);
 
+  const initialised = useRef(false);
   useEffect(() => {
-    if (!a) return;
+    // Initialise once: later reloads (e.g. after a document upload) must not wipe what the member is typing.
+    if (!a || initialised.current) return;
+    initialised.current = true;
     setF({
       fullName: a.personal.fullName, gender: a.personal.gender ?? '', dateOfBirth: a.personal.dateOfBirth ?? '',
       countryId: a.location.countryId ?? '', cityId: a.location.cityId ?? '', district: a.location.district ?? '', neighborhood: a.location.neighborhood ?? '', address: a.location.address ?? '',

@@ -11,7 +11,8 @@
     "db:seed": "tsx src/db/seed.ts",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "tsx --test test/unit/*.test.ts",
-    "test:e2e": "tsx --test --test-concurrency=1 test/e2e/*.test.ts"
+    "test:e2e": "tsx --test --test-concurrency=1 test/e2e/*.test.ts",
+    "db:reset": "tsx src/db/reset.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",

@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "rootDir": "src" }, "include": ["src"], "exclude": ["src/db/seed.ts", "src/db/migrate.ts"] }
+{ "extends": "./tsconfig.json", "compilerOptions": { "rootDir": "src" }, "include": ["src"], "exclude": ["src/db/seed.ts", "src/db/migrate.ts", "src/db/reset.ts"] }
